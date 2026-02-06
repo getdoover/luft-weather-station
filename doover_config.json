@@ -1,51 +1,161 @@
 {
     "luft_weather_station": {
         "name": "luft_weather_station",
-        "display_name": "luft-weather-station",
+        "display_name": "Luft Weather Station",
         "type": "DEV",
         "visibility": "PUB",
         "allow_many": true,
         "description": "Allows doovit apps to interface with Luft weather station devices via UMB using the doover tag system to read/write information to relevant devices. Config specifies connection config for n devices connected to the doovit.",
         "long_description": "README.md",
         "depends_on": [],
-        "owner_org_key": "FIX-ME",
+        "owner_org_key": "",
         "image_name": "ghcr.io/getdoover/luft-weather-station:main",
-        "container_registry_profile_key": "FIX-ME",
+        "container_registry_profile_key": "",
         "build_args": "--platform linux/amd64,linux/arm64",
+        "lambda_config": {},
+        "organisation_id": null,
+        "key": null,
+        "owner_org_id": null,
+        "code_repo_id": null,
+        "container_registry_profile_id": null,
+        "repo_branch": "main",
+        "icon_url": "https://raw.githubusercontent.com/getdoover/luft-weather-station/main/icon.png",
+        "staging_config": {},
+        "export_config_command": null,
+        "run_command": null,
+        "lambda_arn": null,
         "config_schema": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "$id": "",
             "title": "Application Config",
             "type": "object",
             "properties": {
-                "digital_outputs_enabled": {
-                    "title": "Digital Outputs Enabled",
-                    "x-name": "digital_outputs_enabled",
+                "devices": {
+                    "title": "Devices",
+                    "x-name": "devices",
+                    "x-hidden": false,
+                    "type": "array",
+                    "description": "List of Lufft UMB weather station devices to poll",
+                    "items": {
+                        "title": "Device",
+                        "x-name": "device",
+                        "x-hidden": false,
+                        "type": "object",
+                        "description": "A Lufft UMB weather station device",
+                        "properties": {
+                            "device_name": {
+                                "title": "Device Name",
+                                "x-name": "device_name",
+                                "x-hidden": false,
+                                "type": "string",
+                                "description": "Human-readable name for this device (used in tag prefixes, e.g. 'station_1')"
+                            },
+                            "serial_port": {
+                                "title": "Serial Port",
+                                "x-name": "serial_port",
+                                "x-hidden": false,
+                                "type": "string",
+                                "description": "Serial port path (e.g. '/dev/ttyUSB0')"
+                            },
+                            "baud_rate": {
+                                "title": "Baud Rate",
+                                "x-name": "baud_rate",
+                                "x-hidden": false,
+                                "type": "integer",
+                                "description": "Serial baud rate (UMB default is 19200)",
+                                "default": 19200
+                            },
+                            "device_id": {
+                                "title": "Device ID",
+                                "x-name": "device_id",
+                                "x-hidden": false,
+                                "type": "integer",
+                                "description": "UMB device address (1-65535)",
+                                "default": 1
+                            },
+                            "channels": {
+                                "title": "Channels",
+                                "x-name": "channels",
+                                "x-hidden": false,
+                                "type": "array",
+                                "description": "UMB measurement channels to poll on this device",
+                                "items": {
+                                    "title": "Channel",
+                                    "x-name": "channel",
+                                    "x-hidden": false,
+                                    "type": "object",
+                                    "description": "A UMB measurement channel to poll",
+                                    "properties": {
+                                        "channel_number": {
+                                            "title": "Channel Number",
+                                            "x-name": "channel_number",
+                                            "x-hidden": false,
+                                            "type": "integer",
+                                            "description": "UMB channel number (e.g. 100 for temperature)"
+                                        },
+                                        "channel_name": {
+                                            "title": "Channel Name",
+                                            "x-name": "channel_name",
+                                            "x-hidden": false,
+                                            "type": "string",
+                                            "description": "Measurement name for tagging (e.g. 'temperature')"
+                                        },
+                                        "unit": {
+                                            "title": "Unit",
+                                            "x-name": "unit",
+                                            "x-hidden": false,
+                                            "type": "string",
+                                            "description": "Display unit (e.g. 'deg_C', 'hPa', 'pct_RH')",
+                                            "default": ""
+                                        }
+                                    },
+                                    "additionalElements": true,
+                                    "required": [
+                                        "channel_number",
+                                        "channel_name"
+                                    ]
+                                }
+                            }
+                        },
+                        "additionalElements": true,
+                        "required": [
+                            "device_name",
+                            "serial_port",
+                            "channels"
+                        ]
+                    }
+                },
+                "poll_interval_seconds": {
+                    "title": "Poll Interval Seconds",
+                    "x-name": "poll_interval_seconds",
+                    "x-hidden": false,
+                    "type": "number",
+                    "description": "Seconds between polling cycles for all devices",
+                    "default": 10.0
+                },
+                "publish_to_channel": {
+                    "title": "Publish to Channel",
+                    "x-name": "publish_to_channel",
                     "x-hidden": false,
                     "type": "boolean",
-                    "default": true
+                    "description": "Also publish readings to a doover data channel for streaming/logging",
+                    "default": false
                 },
-                "a_funny_message": {
-                    "title": "A Funny Message",
-                    "x-name": "a_funny_message",
-                    "x-hidden": false,
-                    "type": "string"
-                },
-                "simulator_app_key": {
-                    "format": "doover-application",
-                    "title": "Simulator App Key",
-                    "x-name": "simulator_app_key",
+                "data_channel_name": {
+                    "title": "Data Channel Name",
+                    "x-name": "data_channel_name",
                     "x-hidden": false,
                     "type": "string",
-                    "description": "The app key for the simulator"
+                    "description": "Doover channel name for publishing (if publish_to_channel is true)",
+                    "default": "weather_data"
                 }
             },
             "additionalElements": true,
             "required": [
-                "a_funny_message",
-                "simulator_app_key"
+                "devices"
             ]
         },
-        "organisation_id": "FIX-ME"
+        "id": "145364535992158473",
+        "banner_url": null
     }
 }

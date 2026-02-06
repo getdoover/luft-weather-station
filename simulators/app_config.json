@@ -1,6 +1,21 @@
 {
-    "simulator_app_key": "sim_app_key",
-    "digital_input_count": 1,
-    "digital_output_count": 2,
-    "a_funny_message": "yeeha"
+    "devices": [
+        {
+            "device_name": "station_1",
+            "serial_port": "",
+            "baud_rate": 19200,
+            "device_id": 1,
+            "channels": [
+                {"channel_number": 100, "channel_name": "temperature", "unit": "deg_C"},
+                {"channel_number": 200, "channel_name": "humidity", "unit": "pct_RH"},
+                {"channel_number": 300, "channel_name": "pressure", "unit": "hPa"},
+                {"channel_number": 460, "channel_name": "wind_speed", "unit": "m_per_s"},
+                {"channel_number": 580, "channel_name": "wind_direction", "unit": "deg"},
+                {"channel_number": 600, "channel_name": "precipitation", "unit": "mm"}
+            ]
+        }
+    ],
+    "poll_interval_seconds": 10,
+    "publish_to_channel": false,
+    "data_channel_name": "weather_data"
 }
